@@ -1,0 +1,1006 @@
+```html
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>BANANA TRIP • Hướng Về Đà Lạt | cre by khdung</title>
+
+  <!-- Leaflet 1.9.4 CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <!-- Google Fonts: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #FFFDF5;
+      --card: rgba(255, 253, 245, 0.95);
+      --banana: #FACC15;
+      --banana-dark: #EAB308;
+      --banana-deep: #CA8A04;
+      --banana-soft: #FEF9C3;
+      --ink: #1F2937;
+      --muted: #6B7280;
+      --border: rgba(234, 179, 8, 0.4);
+      --green: #16A34A;
+      --blue: #2563EB;
+      --red: #DC2626;
+      --shadow: 0 10px 30px rgba(31, 41, 55, 0.12);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100dvh;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      touch-action: manipulation;
+    }
+
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      z-index: 1;
+      background: #e5e7eb;
+    }
+
+    /* ================= TOP HEADER ================= */
+    .top-bar {
+      position: fixed;
+      top: calc(10px + var(--safe-top));
+      left: 12px;
+      right: 12px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .brand-card {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 7px 12px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 12px;
+      background: var(--banana);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      box-shadow: 0 3px 0 var(--banana-deep);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cre-badge {
+      color: #A16207;
+      font-weight: 800;
+    }
+
+    .status-pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 11px;
+      min-height: 36px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #9CA3AF;
+      flex-shrink: 0;
+    }
+    .dot.active {
+      background: var(--green);
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.2);
+      animation: pulse 1.8s infinite;
+    }
+    .dot.error {
+      background: var(--red);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.45); }
+      70% { box-shadow: 0 0 0 8px rgba(22, 163, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+    }
+
+    /* ================= RIGHT FLOATING CONTROLS ================= */
+    .fab-stack {
+      position: fixed;
+      right: 12px;
+      top: calc(74px + var(--safe-top));
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fab {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ink);
+      font-size: 19px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .fab:active { transform: scale(0.92); }
+    .fab.active {
+      background: var(--banana);
+      border-color: var(--banana-deep);
+    }
+
+    .layer-menu {
+      position: fixed;
+      right: 66px;
+      top: calc(128px + var(--safe-top));
+      z-index: 1001;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 175px;
+    }
+    .layer-menu.open { display: flex; }
+
+    .layer-btn {
+      border: none;
+      background: transparent;
+      text-align: left;
+      padding: 10px 12px;
+      min-height: 44px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .layer-btn.selected {
+      background: var(--banana-soft);
+      color: #854D0E;
+      font-weight: 800;
+    }
+
+    /* ================= BOTTOM DASHBOARD SHEET ================= */
+    .sheet {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(10px + var(--safe-bottom));
+      z-index: 1000;
+      max-width: 520px;
+      margin: 0 auto;
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 13px;
+      box-shadow: var(--shadow);
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1.18fr 0.95fr 0.92fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .metric-box {
+      background: #FFFFFF;
+      border: 1px solid rgba(31, 41, 55, 0.08);
+      border-radius: 14px;
+      padding: 8px 9px;
+      text-align: center;
+    }
+
+    .metric-box.highlight {
+      background: var(--banana-soft);
+      border-color: rgba(234, 179, 8, 0.5);
+    }
+
+    .metric-label {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin-bottom: 2px;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-unit {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Nearby Famous Landmark Card */
+    .nearby-card {
+      background: #FFFFFF;
+      border: 1.5px dashed rgba(234, 179, 8, 0.7);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .nearby-info { min-width: 0; flex: 1; }
+
+    .nearby-tag {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #A16207;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .nearby-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .nearby-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .scan-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(234, 179, 8, 0.45);
+      background: var(--banana-soft);
+      color: #854D0E;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .scan-btn:active { transform: scale(0.95); }
+
+    /* Action Buttons */
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 12px;
+      min-height: 46px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+
+    .btn-primary {
+      background: var(--banana);
+      color: #1F2937;
+      box-shadow: 0 3px 0 var(--banana-deep);
+    }
+
+    .btn-secondary {
+      background: #1F2937;
+      color: #FFFDF5;
+      box-shadow: 0 3px 0 #0F172A;
+    }
+
+    .footer-note {
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Markers */
+    .user-pulse {
+      width: 18px;
+      height: 18px;
+      background: var(--blue);
+      border: 3px solid #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25), 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .dalat-pin {
+      width: 34px;
+      height: 34px;
+      background: var(--banana);
+      border: 2.5px solid #FFFFFF;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(64px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1200;
+      background: #1F2937;
+      color: #FFFDF5;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 390px) {
+      .metric-value { font-size: 17px; }
+      .brand-title { font-size: 12.5px; }
+      .sheet { padding: 11px; border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Bản đồ Leaflet -->
+  <div id="map"></div>
+
+  <!-- Toast thông báo (Không dùng alert) -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Header -->
+  <header class="top-bar">
+    <div class="brand-card">
+      <div class="brand-logo">🍌</div>
+      <div>
+        <div class="brand-title">HƯỚNG VỀ ĐÀ LẠT</div>
+        <div class="brand-sub">GPS Realtime • <span class="cre-badge">cre by khdung</span></div>
+      </div>
+    </div>
+    <div class="status-pill" id="statusPill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusText">Đang bắt GPS...</span>
+    </div>
+  </header>
+
+  <!-- Nút nổi bên phải -->
+  <div class="fab-stack">
+    <button type="button" class="fab active" id="btnFollow" title="Bám theo vị trí">🎯</button>
+    <button type="button" class="fab" id="btnLayers" title="Đổi nền bản đồ">🗺️</button>
+    <button type="button" class="fab" id="btnFit" title="Xem toàn tuyến tới Đà Lạt">⛰️</button>
+    <button type="button" class="fab" id="btnWake" title="Giữ sáng màn hình">☀️</button>
+  </div>
+
+  <!-- Menu đổi nền bản đồ -->
+  <div class="layer-menu" id="layerMenu">
+    <button type="button" class="layer-btn selected" data-layer="osm">🗺️ OpenStreetMap</button>
+    <button type="button" class="layer-btn" data-layer="voyager">✨ CartoDB Voyager</button>
+    <button type="button" class="layer-btn" data-layer="topo">⛰️ OpenTopoMap (Địa hình)</button>
+  </div>
+
+  <!-- Bảng điều khiển phía dưới -->
+  <section class="sheet">
+    <div class="metrics-grid">
+      <div class="metric-box highlight">
+        <div class="metric-label">Còn cách Đà Lạt</div>
+        <div class="metric-value" id="distValue">--</div>
+        <div class="metric-unit" id="distMode">km</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Tốc độ</div>
+        <div class="metric-value" id="speedValue">0</div>
+        <div class="metric-unit">km/h</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Dự kiến</div>
+        <div class="metric-value" id="etaValue">--</div>
+        <div class="metric-unit" id="etaUnit">giờ</div>
+      </div>
+    </div>
+
+    <!-- Mốc nổi tiếng gần nhất & Quét Nominatim -->
+    <div class="nearby-card">
+      <div class="nearby-info">
+        <div class="nearby-tag">📍 Mốc nổi tiếng gần bạn nhất</div>
+        <div class="nearby-name" id="nearbyName">Bấm "Định vị tôi" để bắt đầu</div>
+        <div class="nearby-sub" id="nearbySub">Tự động nhận diện mốc dọc đường lên Đà Lạt</div>
+      </div>
+      <button type="button" class="scan-btn" id="btnScanPlace">Quét vị trí</button>
+    </div>
+
+    <!-- Nút hành động chính -->
+    <div class="actions-row">
+      <button type="button" class="btn btn-primary" id="btnLocate">📍 Định vị tôi</button>
+      <a
+        class="btn btn-secondary"
+        id="btnGGMaps"
+        href="https://www.google.com/maps/dir/?api=1&destination=11.940419,108.458313&travelmode=driving"
+        target="_blank"
+        rel="noopener"
+      >
+        🧭 Mở GG Maps
+      </a>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer-note">
+      <span id="accText">Sai số GPS: --</span>
+      <span>Banana Clean UI • cre by khdung</span>
+    </div>
+  </section>
+
+  <!-- Leaflet 1.9.4 JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // =========================================================================
+    // 1. MỤC TIÊU DUY NHẤT: ĐÀ LẠT & 14 MỐC NỔI TIẾNG DỌC TUYẾN
+    // =========================================================================
+    const DALAT = { lat: 11.940419, lng: 108.458313, name: 'Đà Lạt (Hồ Xuân Hương)' };
+
+    const LANDMARKS = [
+      { name: 'Chợ Bến Thành', lat: 10.7725, lng: 106.6980 },
+      { name: 'Ngã ba Dầu Giây', lat: 10.9461, lng: 107.1456 },
+      { name: 'Định Quán / Đá Ba Chồng', lat: 11.1984, lng: 107.3512 },
+      { name: 'Suối Mơ', lat: 11.2738, lng: 107.4792 },
+      { name: 'Madagui', lat: 11.4046, lng: 107.5608 },
+      { name: 'Đèo Bảo Lộc', lat: 11.4716, lng: 107.7219 },
+      { name: 'TP. Bảo Lộc', lat: 11.5479, lng: 107.8077 },
+      { name: 'Thác Dambri', lat: 11.6378, lng: 107.7438 },
+      { name: 'Di Linh', lat: 11.5833, lng: 108.0667 },
+      { name: 'Đức Trọng', lat: 11.7347, lng: 108.3747 },
+      { name: 'Đèo Prenn', lat: 11.8837, lng: 108.4526 },
+      { name: 'Hồ Tuyền Lâm', lat: 11.9016, lng: 108.4317 },
+      { name: 'Chợ Đà Lạt', lat: 11.9429, lng: 108.4372 },
+      { name: 'Hồ Xuân Hương', lat: 11.9404, lng: 108.4583 }
+    ];
+
+    // =========================================================================
+    // 2. KHỞI TẠO BẢN ĐỒ LEAFLET (Mặc định OpenStreetMap chuẩn)
+    // =========================================================================
+    const map = L.map('map', {
+      zoomControl: false,
+      attributionControl: true
+    }).setView([11.35, 107.65], 8);
+
+    const tileLayers = {
+      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+      }),
+      voyager: L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OSM &copy; CARTO'
+      }),
+      topo: L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+        maxZoom: 17,
+        attribution: '&copy; OpenTopoMap'
+      })
+    };
+
+    let currentLayer = tileLayers.osm.addTo(map);
+
+    function syncMapSize() {
+      map.invalidateSize({ pan: false });
+    }
+    window.addEventListener('load', () => {
+      setTimeout(syncMapSize, 180);
+      setTimeout(syncMapSize, 700);
+    });
+    window.addEventListener('resize', syncMapSize);
+    window.addEventListener('orientationchange', () => setTimeout(syncMapSize, 250));
+
+    // Ghim Đà Lạt
+    const dalatIcon = L.divIcon({
+      className: '',
+      html: '<div class="dalat-pin">⛰️</div>',
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
+    });
+    L.marker([DALAT.lat, DALAT.lng], { icon: dalatIcon })
+      .addTo(map)
+      .bindPopup('<b>Đà Lạt</b><br>Điểm đến của chuyến đi 🍌');
+
+    // =========================================================================
+    // 3. BIẾN TRẠNG THÁI GPS THẬT (KHÔNG CÓ DEMO)
+    // =========================================================================
+    let userMarker = null;
+    let accuracyCircle = null;
+    let routeLine = null;
+    let watchId = null;
+    let fallbackTimer = null;
+    let useHighAccuracy = true;
+    let followMode = true;
+    let lastFix = null;
+    let lastRoutePos = null;
+    let lastRouteTime = 0;
+    let wakeLock = null;
+
+    // DOM Elements
+    const elDist = document.getElementById('distValue');
+    const elDistMode = document.getElementById('distMode');
+    const elSpeed = document.getElementById('speedValue');
+    const elEta = document.getElementById('etaValue');
+    const elEtaUnit = document.getElementById('etaUnit');
+    const elAcc = document.getElementById('accText');
+    const elDot = document.getElementById('statusDot');
+    const elStatus = document.getElementById('statusText');
+    const elNearbyName = document.getElementById('nearbyName');
+    const elNearbySub = document.getElementById('nearbySub');
+    const elGG = document.getElementById('btnGGMaps');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+
+    // Tính khoảng cách Haversine (km)
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) *
+        Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // Tìm mốc nổi tiếng gần nhất
+    function updateNearestLandmark(lat, lng) {
+      let best = null;
+      let bestDist = Infinity;
+      for (const lm of LANDMARKS) {
+        const d = haversineKm(lat, lng, lm.lat, lm.lng);
+        if (d < bestDist) {
+          bestDist = d;
+          best = lm;
+        }
+      }
+      if (best) {
+        elNearbyName.textContent = best.name;
+        elNearbySub.textContent = bestDist < 1
+          ? `Cách bạn khoảng ${Math.round(bestDist * 1000)} m`
+          : `Cách bạn khoảng ${bestDist.toFixed(1)} km`;
+      }
+    }
+
+    // =========================================================================
+    // 4. VẼ ĐƯỜNG BỘ THỰC TẾ QUA OSRM (FALLBACK HAVERSINE)
+    // =========================================================================
+    async function fetchRouteToDalat(lat, lng, force = false) {
+      const now = Date.now();
+      if (!force && lastRoutePos) {
+        const movedKm = haversineKm(lastRoutePos.lat, lastRoutePos.lng, lat, lng);
+        if (movedKm < 0.25 && (now - lastRouteTime) < 25000) return;
+      }
+      lastRoutePos = { lat, lng };
+      lastRouteTime = now;
+
+      try {
+        const url = `https://router.project-osrm.org/route/v1/driving/${lng},${lat};${DALAT.lng},${DALAT.lat}?overview=full&geometries=geojson`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('OSRM lỗi');
+        const data = await res.json();
+        if (data.routes && data.routes.length > 0) {
+          const r = data.routes[0];
+          const coords = r.geometry.coordinates.map(c => [c[1], c[0]]);
+          if (routeLine) map.removeLayer(routeLine);
+          routeLine = L.polyline(coords, {
+            color: '#EAB308',
+            weight: 6,
+            opacity: 0.92,
+            lineJoin: 'round',
+            lineCap: 'round'
+          }).addTo(map);
+
+          const roadKm = r.distance / 1000;
+          elDist.textContent = roadKm >= 10 ? roadKm.toFixed(1) : roadKm.toFixed(2);
+          elDistMode.textContent = 'km (đường bộ)';
+
+          const totalMin = Math.round(r.duration / 60);
+          if (totalMin >= 60) {
+            const h = Math.floor(totalMin / 60);
+            const m = totalMin % 60;
+            elEta.textContent = `${h}h${String(m).padStart(2, '0')}`;
+            elEtaUnit.textContent = 'dự kiến';
+          } else {
+            elEta.textContent = String(totalMin);
+            elEtaUnit.textContent = 'phút';
+          }
+          return;
+        }
+        throw new Error('Không tìm thấy tuyến');
+      } catch (e) {
+        const airKm = haversineKm(lat, lng, DALAT.lat, DALAT.lng);
+        elDist.textContent = airKm >= 10 ? airKm.toFixed(1) : airKm.toFixed(2);
+        elDistMode.textContent = 'km (chim bay)';
+        elEta.textContent = '--';
+        elEtaUnit.textContent = 'mất mạng';
+      }
+    }
+
+    // =========================================================================
+    // 5. QUÉT ĐỊA CHỈ THẬT QUA NOMINATIM (TIẾNG VIỆT)
+    // =========================================================================
+    async function scanCurrentArea() {
+      if (!lastFix) {
+        showToast('Hãy bấm "Định vị tôi" trước nhé!');
+        return;
+      }
+      elNearbySub.textContent = 'Đang quét địa chỉ hiện tại...';
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lastFix.lat}&lon=${lastFix.lng}&accept-language=vi`);
+        if (!res.ok) throw new Error('Nominatim lỗi');
+        const data = await res.json();
+        const addr = data.address || {};
+        const place = addr.attraction || addr.tourism || addr.amenity || addr.road || addr.suburb || addr.city_district || addr.town || addr.county || data.display_name;
+        const area = addr.city || addr.state || '';
+        elNearbyName.textContent = place || 'Vị trí hiện tại';
+        elNearbySub.textContent = area ? `Khu vực: ${area}` : 'Đã cập nhật theo GPS thực tế';
+        showToast('Đã quét địa điểm hiện tại!');
+      } catch (e) {
+        updateNearestLandmark(lastFix.lat, lastFix.lng);
+        showToast('Không lấy được địa chỉ mạng, dùng mốc gần nhất');
+      }
+    }
+
+    // =========================================================================
+    // 6. XỬ LÝ GPS THẬT & LỌC NHIỄU TỐC ĐỘ TUYỆT ĐỐI
+    // =========================================================================
+    function onGpsSuccess(pos) {
+      clearTimeout(fallbackTimer);
+      const { latitude: lat, longitude: lng, accuracy, speed } = pos.coords;
+      const now = pos.timestamp || Date.now();
+      const safeAcc = typeof accuracy === 'number' && !isNaN(accuracy) ? accuracy : 20;
+
+      elDot.className = 'dot active';
+      elStatus.textContent = useHighAccuracy ? 'GPS chuẩn' : 'GPS dự phòng';
+      elAcc.textContent = `Sai số GPS: ±${Math.round(safeAcc)} m`;
+
+      // Lọc nhiễu tốc độ tuyệt đối:
+      // Đứng yên (< 3.5 km/h) HOẶC dịch chuyển < Math.max(10, accuracy * 0.6) trong >= 2 giây => ép về 0 km/h
+      let speedKmh = 0;
+      let passedNoiseGate = false;
+
+      if (lastFix) {
+        const dt = (now - lastFix.time) / 1000;
+        const distM = haversineKm(lastFix.lat, lastFix.lng, lat, lng) * 1000;
+        const noiseThreshold = Math.max(10, safeAcc * 0.6);
+
+        if (dt >= 2 && distM >= noiseThreshold) {
+          passedNoiseGate = true;
+          if (typeof speed === 'number' && !isNaN(speed) && speed >= 0) {
+            speedKmh = speed * 3.6;
+          } else {
+            speedKmh = (distM / dt) * 3.6;
+          }
+        }
+      } else if (typeof speed === 'number' && !isNaN(speed) && speed >= 0) {
+        speedKmh = speed * 3.6;
+        passedNoiseGate = true;
+      }
+
+      if (!passedNoiseGate || speedKmh < 3.5) {
+        speedKmh = 0;
+      }
+      elSpeed.textContent = String(Math.round(speedKmh));
+
+      lastFix = { lat, lng, time: now };
+
+      if (!userMarker) {
+        const userIcon = L.divIcon({
+          className: '',
+          html: '<div class="user-pulse"></div>',
+          iconSize: [18, 18],
+          iconAnchor: [9, 9]
+        });
+        userMarker = L.marker([lat, lng], { icon: userIcon }).addTo(map);
+        accuracyCircle = L.circle([lat, lng], {
+          radius: safeAcc,
+          color: '#2563EB',
+          fillColor: '#3B82F6',
+          fillOpacity: 0.12,
+          weight: 1.5
+        }).addTo(map);
+        map.setView([lat, lng], 14);
+        fetchRouteToDalat(lat, lng, true);
+      } else {
+        userMarker.setLatLng([lat, lng]);
+        accuracyCircle.setLatLng([lat, lng]).setRadius(safeAcc);
+        if (followMode) {
+          map.panTo([lat, lng], { animate: true, duration: 0.55 });
+        }
+        fetchRouteToDalat(lat, lng, false);
+      }
+
+      elGG.href = `https://www.google.com/maps/dir/?api=1&origin=${lat},${lng}&destination=${DALAT.lat},${DALAT.lng}&travelmode=driving`;
+      updateNearestLandmark(lat, lng);
+    }
+
+    function onGpsError(err) {
+      if (!window.isSecureContext) {
+        elDot.className = 'dot error';
+        elStatus.textContent = 'Cần HTTPS';
+        showToast('Trình duyệt chặn GPS vì trang không dùng HTTPS.');
+        return;
+      }
+
+      if (err && err.code === 1) {
+        elDot.className = 'dot error';
+        elStatus.textContent = 'Bị chặn quyền';
+        showToast('Hãy bật quyền Vị trí cho trình duyệt trong Cài đặt.');
+        return;
+      }
+
+      if (useHighAccuracy) {
+        useHighAccuracy = false;
+        elStatus.textContent = 'GPS dự phòng';
+        attachWatcher(false);
+        return;
+      }
+
+      elDot.className = 'dot error';
+      elStatus.textContent = `Lỗi GPS (${err?.code || '?'})`;
+      const messages = {
+        2: 'Không bắt được tín hiệu vị trí, thử ra chỗ thoáng hơn.',
+        3: 'Hết thời gian chờ GPS, bấm "Định vị tôi" để thử lại.'
+      };
+      showToast(messages[err?.code] || 'Không thể lấy vị trí GPS.');
+    }
+
+    function attachWatcher(highAccuracy) {
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+
+      const opts = highAccuracy
+        ? { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 }
+        : { enableHighAccuracy: false, maximumAge: 30000, timeout: 15000 };
+
+      // Mồi nhanh bằng getCurrentPosition trước
+      navigator.geolocation.getCurrentPosition(
+        onGpsSuccess,
+        () => {},
+        { enableHighAccuracy: false, maximumAge: 60000, timeout: 6000 }
+      );
+
+      // Gắn watchPosition theo dõi liên tục
+      watchId = navigator.geolocation.watchPosition(onGpsSuccess, onGpsError, opts);
+    }
+
+    function startGps(forceHighAccuracy = true) {
+      if (!navigator.geolocation) {
+        elDot.className = 'dot error';
+        elStatus.textContent = 'Lỗi GPS';
+        showToast('Thiết bị không hỗ trợ định vị GPS.');
+        return;
+      }
+      if (!window.isSecureContext) {
+        elDot.className = 'dot error';
+        elStatus.textContent = 'Cần HTTPS';
+        showToast('Cần mở qua HTTPS (GitHub Pages) để dùng GPS.');
+        return;
+      }
+
+      useHighAccuracy = forceHighAccuracy;
+      elDot.className = 'dot';
+      elStatus.textContent = 'Đang bắt GPS...';
+      attachWatcher(forceHighAccuracy);
+
+      clearTimeout(fallbackTimer);
+      fallbackTimer = setTimeout(() => {
+        if (!lastFix && useHighAccuracy) {
+          useHighAccuracy = false;
+          elStatus.textContent = 'GPS dự phòng';
+          attachWatcher(false);
+        }
+      }, 7000);
+    }
+
+    // =========================================================================
+    // 7. SỰ KIỆN NÚT BẤM & TIỆN ÍCH MOBILE
+    // =========================================================================
+    document.getElementById('btnLocate').addEventListener('click', () => {
+      followMode = true;
+      document.getElementById('btnFollow').classList.add('active');
+      startGps(true);
+      if (lastFix) map.setView([lastFix.lat, lastFix.lng], 15, { animate: true });
+    });
+
+    document.getElementById('btnFollow').addEventListener('click', (e) => {
+      followMode = !followMode;
+      e.currentTarget.classList.toggle('active', followMode);
+      showToast(followMode ? 'Đã bật bám theo vị trí' : 'Đã tắt bám theo vị trí');
+    });
+
+    document.getElementById('btnFit').addEventListener('click', () => {
+      if (routeLine) {
+        map.fitBounds(routeLine.getBounds(), { padding: [70, 70] });
+      } else if (lastFix) {
+        const bounds = L.latLngBounds([[lastFix.lat, lastFix.lng], [DALAT.lat, DALAT.lng]]);
+        map.fitBounds(bounds, { padding: [70, 70] });
+      } else {
+        map.setView([DALAT.lat, DALAT.lng], 11);
+      }
+    });
+
+    document.getElementById('btnLayers').addEventListener('click', () => {
+      document.getElementById('layerMenu').classList.toggle('open');
+    });
+
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layer;
+        map.removeLayer(currentLayer);
+        currentLayer = tileLayers[key].addTo(map);
+        document.querySelectorAll('.layer-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('layerMenu').classList.remove('open');
+        syncMapSize();
+      });
+    });
+
+    document.getElementById('btnScanPlace').addEventListener('click', scanCurrentArea);
+
+    // Screen Wake Lock API — giữ sáng màn hình khi đang đi đường
+    document.getElementById('btnWake').addEventListener('click', async (e) => {
+      if (!('wakeLock' in navigator)) {
+        showToast('Trình duyệt không hỗ trợ giữ sáng màn hình.');
+        return;
+      }
+      try {
+        if (wakeLock) {
+          await wakeLock.release();
+          wakeLock = null;
+          e.currentTarget.classList.remove('active');
+          showToast('Đã tắt giữ sáng màn hình');
+        } else {
+          wakeLock = await navigator.wakeLock.request('screen');
+          e.currentTarget.classList.add('active');
+          showToast('Đã bật giữ sáng màn hình');
+        }
+      } catch (err) {
+        showToast('Không thể bật giữ sáng màn hình.');
+      }
+    });
+
+    // Kéo tay bản đồ thì tự tắt Follow Mode
+    map.on('dragstart', () => {
+      followMode = false;
+      document.getElementById('btnFollow').classList.remove('active');
+    });
+
+    map.on('click', () => {
+      document.getElementById('layerMenu').classList.remove('open');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        syncMapSize();
+        if (wakeLock === null && document.getElementById('btnWake').classList.contains('active') && 'wakeLock' in navigator) {
+          navigator.wakeLock.request('screen').then(w => { wakeLock = w; }).catch(() => {});
+        }
+      }
+    });
+
+    // Bắt đầu GPS ngay khi mở trang
+    startGps(true);
+  </script>
+</body>
+</html>
+```
